@@ -1,0 +1,13 @@
+#!/bin/bash
+# Refuse a commit that touches the code writing into photo files unless the file test passes.
+# The test is tools/check.sh (built in PLAN.md batch 1). Until it exists, this does nothing.
+cd "$(git rev-parse --show-toplevel)" || exit 0
+[ -x tools/check.sh ] || exit 0
+if git diff --cached --name-only | grep -qE '^(server\.py|phone\.py|share\.py|tools/check\.sh|tools/test_[a-z_]*\.py)$'; then
+  echo "Running the photo-file test (tools/check.sh) before this commit…"
+  if ! tools/check.sh; then
+    echo "Commit refused: the photo-file test failed. Fix it, then commit again."
+    exit 1
+  fi
+fi
+exit 0

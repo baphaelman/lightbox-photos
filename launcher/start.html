@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lightbox</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='6' width='26' height='20' rx='4' fill='%23e8a33d'/><circle cx='16' cy='16' r='6' fill='%231b1b1d'/></svg>">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #161618; color: #e9e9ec;
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; }
+  main { width: 440px; text-align: center; }
+  .logo { width: 48px; height: 48px; }
+  h1 { font-size: 20px; margin: 10px 0 4px; }
+  p { color: #9a9aa3; margin: 6px 0; }
+  button { margin: 18px 0 10px; font: inherit; font-weight: 600; padding: 10px 22px; border-radius: 9px; border: 0;
+           background: #4c8dff; color: #fff; cursor: pointer; }
+  button:hover { background: #5f9aff; }
+  .alt { display: block; margin-left: auto !important; margin-right: auto !important; background: none; border: 0; color: #9a9aa3; font: inherit; font-size: 13px; font-weight: 400; padding: 0; margin: 4px 0; text-decoration: underline; cursor: pointer; }
+  .alt:hover { background: none; color: #e9e9ec; }
+  #manual { margin-top: 14px; padding-top: 6px; border-top: 1px solid #2a2a2e; }
+  code { display: block; margin-top: 14px; padding: 8px 10px; border-radius: 7px; background: #222226; color: #9a9aa3;
+         font: 11px/1.4 ui-monospace, Menlo, monospace; text-align: left; user-select: all; word-break: break-all; }
+  ol { text-align: left; display: inline-block; color: #c9c9cf; margin: 4px 0; padding-left: 22px; }
+  kbd { font: 12px ui-monospace, Menlo, monospace; padding: 1px 5px; border-radius: 4px; background: #2c2c31; color: #e9e9ec; }
+  .wait { color: #e8a33d; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <svg class="logo" viewBox="0 0 32 32"><rect x="3" y="6" width="26" height="20" rx="4" fill="#e8a33d"/><circle cx="16" cy="16" r="6" fill="#1b1b1d"/></svg>
+  <div id="checking"><p>Opening Lightbox…</p></div>
+  <div id="off" hidden>
+    <h1>Lightbox isn't running</h1>
+    <button id="start">Start Lightbox</button>
+    <p id="asked" hidden>If your browser asks, choose <b>Open</b>.<br>Tick “Always allow” and it won't ask again.</p>
+    <p class="wait" id="wait" hidden>Waiting for Lightbox to start…</p>
+    <button class="alt" id="showManual">Doesn't start? Use Terminal instead</button>
+    <div id="manual" hidden>
+      <button id="copy">Copy start command</button>
+      <ol id="steps" hidden>
+        <li>Open Terminal <span style="color:#9a9aa3">(<kbd>⌘</kbd> <kbd>Space</kbd>, type Terminal)</span></li>
+        <li>Paste with <kbd>⌘</kbd> <kbd>V</kbd> and press <kbd>Return</kbd></li>
+        <li>Come back to this tab. It opens by itself.</li>
+      </ol>
+      <code id="cmd"></code>
+    </div>
+  </div>
+</main>
+<script>
+// A bookmark for Lightbox that works even when its server is off. Lives as a plain file, so it needs no internet.
+const APP = 'http://localhost:4747/';
+const CMD = 'curl -s -m 2 -o /dev/null localhost:4747/static/icon.svg || (cd ~/Desktop/Coding/lightbox && PATH=/opt/homebrew/bin:$PATH nohup /usr/bin/python3 server.py >> ~/Library/Logs/lightbox.log 2>&1 &) && echo "Lightbox is starting. Go back to your browser."';
+
+// the server is up if its icon loads
+function ping() {
+  return new Promise(done => {
+    const img = new Image();
+    const t = setTimeout(() => { img.src = ''; done(false); }, 1500);
+    img.onload = () => { clearTimeout(t); done(true); };
+    img.onerror = () => { clearTimeout(t); done(false); };
+    img.src = APP + 'static/icon.svg?' + Date.now();
+  });
+}
+
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.append(ta); ta.select();
+  const ok = document.execCommand('copy');
+  ta.remove();
+  return ok;
+}
+
+const $ = id => document.getElementById(id);
+$('cmd').textContent = CMD;
+// ~/Applications/Lightbox.app answers lightbox:// links: it starts the server, and this page notices and opens it
+$('start').onclick = () => {
+  location.href = 'lightbox://start';
+  $('start').textContent = 'Starting…';
+  $('asked').hidden = false;
+  $('wait').hidden = false;
+  setTimeout(() => { $('showManual').textContent = 'Still nothing? Use Terminal instead'; }, 8000);
+};
+$('showManual').onclick = () => { $('manual').hidden = false; $('showManual').hidden = true; };
+$('copy').onclick = async () => {
+  const ok = await copy(CMD);
+  $('copy').textContent = ok ? 'Copied ✓' : 'Select the command below and copy it';
+  $('steps').hidden = false;
+  $('wait').hidden = false;
+};
+
+(async () => {
+  if (await ping()) return location.replace(APP);
+  $('checking').hidden = true;
+  $('off').hidden = false;
+  // keep checking; the moment the server answers, go there
+  for (;;) {
+    await new Promise(r => setTimeout(r, 1000));
+    if (await ping()) {
+      $('wait').hidden = false;
+      $('wait').textContent = 'Lightbox is up. Opening…';
+      return location.replace(APP);
+    }
+  }
+})();
+</script>
+</body>
+</html>

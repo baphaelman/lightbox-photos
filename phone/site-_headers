@@ -1,0 +1,20 @@
+/*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+/p/:token/t/*
+  Cache-Control: public, max-age=31536000, immutable
+/p/:token/w/*
+  Cache-Control: public, max-age=31536000, immutable
+/p/:token/u/*
+  Cache-Control: public, max-age=31536000, immutable
+/p/:token/v/*
+  Cache-Control: public, max-age=31536000, immutable
+/p/:token/library.json
+  Cache-Control: no-cache
+/p/:token/sw.js
+  Cache-Control: no-cache
+/p/:token/
+  Cache-Control: no-cache
+/p/:token/index.html
+  Cache-Control: no-cache

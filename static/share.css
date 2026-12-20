@@ -1,0 +1,31 @@
+/* shared galleries */
+.share-dot { width: 7px; height: 7px; border-radius: 50%; background: #5fcf8f; flex: none; margin-right: 6px; display: inline-block; }
+.share-dot.changed { background: #f0a030; }
+#banner .share-bar { gap: 10px; }
+#banner .share-sub { padding-top: 0; color: #9aa4b8; margin-top: -4px; }
+#banner .share-sub .sep { color: #5a6275; margin: 0 2px; }
+#banner .share-sub b { color: #dfe5f0; font-weight: 600; }
+.share-status { display: inline-flex; align-items: center; gap: 6px; }
+.share-status.on { color: #dfe5f0; }
+.share-status .share-dot { margin: 0; }
+.share-status .spin { width: 12px; height: 12px; border: 2px solid rgba(255,255,255,.25); border-top-color: #fff; border-radius: 50%; animation: share-spin .8s linear infinite; }
+@keyframes share-spin { to { transform: rotate(360deg); } }
+.chip.share { background: rgba(95, 207, 143, .16); color: #cdeedb; }
+
+.share-settings textarea { width: 100%; resize: vertical; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; color: var(--text); font: inherit; }
+.share-settings input:not([type]) { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; }
+.share-settings .small, .cloud .small { font-size: 12px; }
+.share-person { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+.share-person input:not([type]) { flex: 1; }
+.share-person .muted { width: 80px; text-align: right; font-size: 12px; }
+.share-known { margin-top: 8px; flex-wrap: wrap; }
+.share-known .chip { cursor: pointer; color: var(--muted); }
+.share-known .chip:hover { color: var(--text); }
+
+.cloud input:not([type]) { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font-size: 14px; }
+.cloud code { color: var(--text); font-size: 12px; }
+.cloud-steps { margin: 0 0 4px; padding-left: 20px; color: #c8c8ce; }
+.cloud-steps li { margin: 0 0 14px; }
+.cloud-steps a.link { color: #8fb6ff; }
+.cloud-act { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.cloud .err, .cloud-act .err { color: var(--danger); margin-right: auto; }
